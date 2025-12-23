@@ -8,11 +8,11 @@ import TextAlign from "@tiptap/extension-text-align"
 import Placeholder from "@tiptap/extension-placeholder"
 import { useLanguage } from "@/hooks/use-language"
 
-export function useEditorLogic() {
+export function useEditorLogic(initialData?: any) {
   const { language } = useLanguage()
-  const [templateData, setTemplateData] = useState<any>(null)
+  const [templateData, setTemplateData] = useState<any>(initialData || null)
   const [selectedText, setSelectedText] = useState("")
-  const [documentTitle, setDocumentTitle] = useState("Untitled Document")
+  const [documentTitle, setDocumentTitle] = useState(initialData?.document?.title || "Untitled Document")
   const [validationIssues, setValidationIssues] = useState<string[]>([])
   const [documentId, setDocumentId] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
@@ -131,12 +131,19 @@ export function useEditorLogic() {
   })
 
   useEffect(() => {
-    const newDocId = Date.now().toString()
+    const newDocId = initialData?.document?.id || Date.now().toString()
     setDocumentId(newDocId)
     loadVersionHistory(newDocId)
 
+    if (initialData?.document) {
+      setDocumentTitle(initialData.document.title)
+      // We'll set content via editor.commands.setContent in a separate effect or callback
+      // But we can also set it here if editor is ready, but editor might not be ready yet.
+      // The generateInitialContent function or similar logic should handle this.
+    }
+
     const saved = localStorage.getItem("templateData")
-    if (saved) {
+    if (saved && !initialData) {
       const data = JSON.parse(saved)
       setTemplateData(data)
       setDocumentTitle(data.templateTitle)
@@ -183,10 +190,13 @@ export function useEditorLogic() {
   )
 
   useEffect(() => {
-    if (templateData && editor) {
+    if (editor && initialData?.document?.content) {
+      editor.commands.setContent(initialData.document.content)
+      validateDocument(editor.getText())
+    } else if (templateData && editor) {
       generateInitialContent(templateData)
     }
-  }, [templateData, editor, generateInitialContent])
+  }, [templateData, editor, generateInitialContent, initialData])
 
   useEffect(() => {
     if (editor) {

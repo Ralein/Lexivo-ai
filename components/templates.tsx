@@ -10,17 +10,30 @@ import { useLanguage } from "@/hooks/use-language"
 import { documentTemplates } from "@/lib/document-templates"
 
 interface TemplatesProps {
-  onNavigate: (view: string) => void
+  onNavigate: (view: string, data?: any) => void
 }
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 export function Templates({ onNavigate }: TemplatesProps) {
   const { t, language } = useLanguage()
   const [searchQuery, setSearchQuery] = useState("")
   const [favorites, setFavorites] = useState<string[]>([])
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false)
+  const [previewTemplate, setPreviewTemplate] = useState<(typeof documentTemplates)[0] | null>(null)
 
-  const filteredTemplates = documentTemplates.filter((template) =>
-    template.name[language].toLowerCase().includes(searchQuery.toLowerCase()),
-  )
+  const filteredTemplates = documentTemplates.filter((template) => {
+    const matchesSearch = template.name[language].toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesFavorites = showFavoritesOnly ? favorites.includes(template.id) : true
+    return matchesSearch && matchesFavorites
+  })
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => (prev.includes(id) ? prev.filter((fav) => fav !== id) : [...prev, id]))
@@ -44,10 +57,14 @@ export function Templates({ onNavigate }: TemplatesProps) {
       </CardHeader>
       <CardContent>
         <div className="flex gap-2">
-          <Button onClick={() => onNavigate("generate")} size="sm" className="flex-1">
+          <Button
+            onClick={() => onNavigate("generate", { templateId: template.id })}
+            size="sm"
+            className="flex-1"
+          >
             {t("useTemplate")}
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => setPreviewTemplate(template)}>
             {t("preview")}
           </Button>
         </div>
@@ -57,9 +74,19 @@ export function Templates({ onNavigate }: TemplatesProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">{t("templates")}</h2>
-        <p className="text-muted-foreground">{t("templatesSubtitle")}</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">{t("templates")}</h2>
+          <p className="text-muted-foreground">{t("templatesSubtitle")}</p>
+        </div>
+        <Button
+          variant={showFavoritesOnly ? "secondary" : "outline"}
+          onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+          className="gap-2"
+        >
+          <StarIcon className={`size-4 ${showFavoritesOnly ? "fill-primary text-primary" : ""}`} />
+          {t("favoritesOnly") || "Favorites"}
+        </Button>
       </div>
 
       <div className="relative">
@@ -85,39 +112,62 @@ export function Templates({ onNavigate }: TemplatesProps) {
             {filteredTemplates.map((template) => (
               <TemplateCard key={template.id} template={template} />
             ))}
+            {filteredTemplates.length === 0 && (
+              <div className="col-span-full py-12 text-center text-muted-foreground">
+                No templates found matching your search.
+              </div>
+            )}
           </div>
         </TabsContent>
 
-        <TabsContent value="legal" className="mt-6">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredTemplates
-              .filter((t) => t.category === "legal")
-              .map((template) => (
-                <TemplateCard key={template.id} template={template} />
-              ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="police" className="mt-6">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredTemplates
-              .filter((t) => t.category === "police")
-              .map((template) => (
-                <TemplateCard key={template.id} template={template} />
-              ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="court" className="mt-6">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredTemplates
-              .filter((t) => t.category === "court")
-              .map((template) => (
-                <TemplateCard key={template.id} template={template} />
-              ))}
-          </div>
-        </TabsContent>
+        {["legal", "police", "court"].map((category) => (
+          <TabsContent key={category} value={category} className="mt-6">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredTemplates
+                .filter((t) => t.category === category)
+                .map((template) => (
+                  <TemplateCard key={template.id} template={template} />
+                ))}
+            </div>
+            {filteredTemplates.filter((t) => t.category === category).length === 0 && (
+              <div className="py-12 text-center text-muted-foreground">
+                No templates found in this category.
+              </div>
+            )}
+          </TabsContent>
+        ))}
       </Tabs>
+
+      <Dialog open={!!previewTemplate} onOpenChange={() => setPreviewTemplate(null)}>
+        <DialogContent className="max-h-[80vh] max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{previewTemplate?.name[language]}</DialogTitle>
+            <DialogDescription>{previewTemplate?.description[language]}</DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="h-[50vh] w-full rounded-md border p-4">
+            <pre className="whitespace-pre-wrap font-sans text-sm">
+              {previewTemplate &&
+                // @ts-ignore
+                (previewTemplate.content?.[language] || previewTemplate.content?.en)}
+            </pre>
+          </ScrollArea>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setPreviewTemplate(null)}>
+              {t("close") || "Close"}
+            </Button>
+            <Button
+              onClick={() => {
+                if (previewTemplate) {
+                  onNavigate("generate", { templateId: previewTemplate.id })
+                  setPreviewTemplate(null)
+                }
+              }}
+            >
+              {t("useTemplate")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

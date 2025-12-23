@@ -148,9 +148,9 @@ function EditorContent() {
   )
 }
 
-export function Editor() {
+export function Editor({ initialData }: { initialData?: any }) {
   return (
-    <EditorProvider>
+    <EditorProvider initialData={initialData}>
       <EditorContent />
     </EditorProvider>
   )

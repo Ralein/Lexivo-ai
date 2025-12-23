@@ -40,7 +40,7 @@ import { useLanguage } from "@/hooks/use-language"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 export function AppShell() {
-  const [activeView, setActiveView] = useState<string>("dashboard")
+  const [activeView, setActiveView] = useState<{ view: string; data?: any }>({ view: "dashboard" })
   const { theme, toggleTheme } = useTheme()
   const { language, toggleLanguage, t } = useLanguage()
 
@@ -53,22 +53,26 @@ export function AppShell() {
     { id: "settings", icon: SettingsIcon, label: t("settings") },
   ]
 
+  const handleNavigate = (view: string, data?: any) => {
+    setActiveView({ view, data })
+  }
+
   const renderView = () => {
-    switch (activeView) {
+    switch (activeView.view) {
       case "dashboard":
-        return <Dashboard onNavigate={setActiveView} />
+        return <Dashboard onNavigate={handleNavigate} />
       case "templates":
-        return <Templates onNavigate={setActiveView} />
+        return <Templates onNavigate={handleNavigate} />
       case "generate":
-        return <Generator onNavigate={setActiveView} />
+        return <Generator onNavigate={handleNavigate} initialData={activeView.data} />
       case "editor":
-        return <Editor />
+        return <Editor initialData={activeView.data} />
       case "history":
-        return <History onNavigate={setActiveView} />
+        return <History onNavigate={handleNavigate} />
       case "settings":
         return <Settings />
       default:
-        return <Dashboard onNavigate={setActiveView} />
+        return <Dashboard onNavigate={handleNavigate} />
     }
   }
 
@@ -91,7 +95,7 @@ export function AppShell() {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.id}>
-                <SidebarMenuButton isActive={activeView === item.id} onClick={() => setActiveView(item.id)}>
+                <SidebarMenuButton isActive={activeView.view === item.id} onClick={() => handleNavigate(item.id)}>
                   <item.icon className="size-4" />
                   <span>{item.label}</span>
                 </SidebarMenuButton>

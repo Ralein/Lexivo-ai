@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -14,16 +14,27 @@ import { useDocuments } from "@/hooks/use-documents"
 import { documentTemplates } from "@/lib/document-templates"
 
 interface GeneratorProps {
-  onNavigate: (view: string) => void
+  onNavigate: (view: string, data?: any) => void
+  initialData?: { templateId?: string }
 }
 
-export function Generator({ onNavigate }: GeneratorProps) {
+export function Generator({ onNavigate, initialData }: GeneratorProps) {
   const { t, language } = useLanguage()
   const { addDocument } = useDocuments()
   const [category, setCategory] = useState<string>("")
   const [documentType, setDocumentType] = useState<string>("")
   const [isGenerating, setIsGenerating] = useState(false)
   const [formData, setFormData] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    if (initialData?.templateId) {
+      const template = documentTemplates.find((t) => t.id === initialData.templateId)
+      if (template) {
+        setCategory(template.category)
+        setDocumentType(template.id)
+      }
+    }
+  }, [initialData])
 
   const availableTemplates = category ? documentTemplates.filter((template) => template.category === category) : []
 
@@ -32,11 +43,25 @@ export function Generator({ onNavigate }: GeneratorProps) {
     // Simulate AI generation
     await new Promise((resolve) => setTimeout(resolve, 2000))
 
+    const selectedTemplate = documentTemplates.find((t) => t.id === documentType)
+    // @ts-ignore - content property is added in updated lib file but types might lag
+    const templateContent = selectedTemplate?.content?.[language] || selectedTemplate?.content?.en || ""
+
+    // Replace placeholders with form data
+    let finalContent = templateContent
+
+    // Basic replacements
+    if (formData.name) finalContent = finalContent.replace(/\[Name\]|\[Your Name\]|\[Candidate Name\]|\[Petitioner Name\]|\[Appellant Name\]|\[Client Name\]|\[Principal Name\]/g, formData.name)
+    if (formData.address) finalContent = finalContent.replace(/\[Address\]|\[Your Address\]|\[Seller Address\]|\[Buyer Address\]|\[Landlord Address\]|\[Tenant Address\]/g, formData.address)
+    if (formData.date) finalContent = finalContent.replace(/\[Date\]|\[Start Date\]/g, formData.date)
+
+    // Generic fallback for unreplaced placeholders could be added here or left for manual editing
+
     const newDoc = {
       id: Date.now().toString(),
-      title: documentType || "Untitled Document",
+      title: documentType ? (selectedTemplate?.name[language] || documentType) : "Untitled Document",
       category: category || "legal",
-      content: `Generated ${documentType} document content...`,
+      content: finalContent || `Generated ${documentType} document content...`,
       language,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -44,7 +69,7 @@ export function Generator({ onNavigate }: GeneratorProps) {
 
     addDocument(newDoc)
     setIsGenerating(false)
-    onNavigate("editor")
+    onNavigate("editor", { document: newDoc })
   }
 
   return (
