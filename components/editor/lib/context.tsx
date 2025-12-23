@@ -40,6 +40,9 @@ interface EditorContextType {
   handleSave: () => void
   generateSummary: () => void
   handleTextToSpeech: () => void
+  handleVoiceTyping: () => void
+  isSpeaking: boolean
+  isListening: boolean
   exportDocument: (format: string) => void
   handlePreview: () => void
   handlePrint: () => void

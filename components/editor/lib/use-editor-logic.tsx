@@ -23,7 +23,10 @@ export function useEditorLogic(initialData?: any) {
   const [versionHistory, setVersionHistory] = useState<any[]>([])
   const [showVersionHistory, setShowVersionHistory] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const [isListening, setIsListening] = useState(false)
   const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const speechRecognitionRef = useRef<any>(null)
 
   const validateDocument = useCallback((text: string) => {
     const issues = []
@@ -367,15 +370,99 @@ export function useEditorLogic(initialData?: any) {
   const handleTextToSpeech = useCallback(() => {
     if (!editor) return
 
-    if ("speechSynthesis" in window) {
-      const textToSpeak = selectedText || editor.getText()
-      const utterance = new SpeechSynthesisUtterance(textToSpeak)
-      utterance.lang = language === "ta" ? "ta-IN" : "en-US"
-      speechSynthesis.speak(utterance)
-    } else {
+    const synth = window.speechSynthesis
+    if (!synth) {
       alert("Text-to-speech is not supported in your browser")
+      return
     }
-  }, [editor, selectedText, language])
+
+    if (isSpeaking) {
+      synth.cancel()
+      setIsSpeaking(false)
+      return
+    }
+
+    const textToSpeak = selectedText || editor.getText()
+    const utterance = new SpeechSynthesisUtterance(textToSpeak)
+    utterance.lang = language === "ta" ? "ta-IN" : "en-US"
+
+    utterance.onend = () => {
+      setIsSpeaking(false)
+    }
+
+    utterance.onerror = () => {
+      setIsSpeaking(false)
+    }
+
+    setIsSpeaking(true)
+    synth.speak(utterance)
+  }, [editor, selectedText, language, isSpeaking])
+
+  const handleVoiceTyping = useCallback(() => {
+    if (!editor) return
+
+    if (speechRecognitionRef.current) {
+      speechRecognitionRef.current.abort()
+      speechRecognitionRef.current = null
+    }
+
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    if (!SpeechRecognition) {
+      alert("Voice typing is not supported in your browser")
+      return
+    }
+
+    const recognition = new SpeechRecognition()
+    speechRecognitionRef.current = recognition
+    recognition.lang = language === "ta" ? "ta-IN" : "en-US"
+    recognition.continuous = true
+    recognition.interimResults = true
+
+    recognition.onstart = () => {
+      setIsListening(true)
+    }
+
+    recognition.onend = () => {
+      // Small delay to allow state updates to settle
+      setTimeout(() => {
+        setIsListening(false)
+      }, 100)
+    }
+
+    recognition.onerror = (event: any) => {
+      if (event.error === 'no-speech') {
+        setIsListening(false)
+        return
+      }
+
+      console.error("Speech recognition error", event.error)
+      setIsListening(false)
+      if (event.error === 'not-allowed') {
+        alert("Microphone permission denied. Please enable it in settings.")
+      }
+    }
+
+    recognition.onresult = (event: any) => {
+      let finalTranscript = ''
+
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript
+        }
+      }
+
+      if (finalTranscript) {
+        editor.chain().focus().insertContent(finalTranscript + " ").run()
+      }
+    }
+
+    try {
+      recognition.start()
+    } catch (e) {
+      console.error("Failed to start recognition", e)
+      setIsListening(false)
+    }
+  }, [editor, language, isListening])
 
   const exportDocument = (format: string) => {
     if (format === "pdf") {
@@ -500,6 +587,9 @@ export function useEditorLogic(initialData?: any) {
     handleSave,
     generateSummary,
     handleTextToSpeech,
+    handleVoiceTyping,
+    isSpeaking,
+    isListening,
     exportDocument,
     handlePreview,
     handlePrint,

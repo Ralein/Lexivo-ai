@@ -40,36 +40,49 @@ export function Generator({ onNavigate, initialData }: GeneratorProps) {
 
   const handleGenerate = async () => {
     setIsGenerating(true)
-    // Simulate AI generation
-    await new Promise((resolve) => setTimeout(resolve, 2000))
 
-    const selectedTemplate = documentTemplates.find((t) => t.id === documentType)
-    // @ts-ignore - content property is added in updated lib file but types might lag
-    const templateContent = selectedTemplate?.content?.[language] || selectedTemplate?.content?.en || ""
+    try {
+      const selectedTemplate = documentTemplates.find((t) => t.id === documentType)
 
-    // Replace placeholders with form data
-    let finalContent = templateContent
+      const response = await fetch("/api/ai/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          templateId: documentType,
+          category,
+          details: formData,
+          language,
+        }),
+      })
 
-    // Basic replacements
-    if (formData.name) finalContent = finalContent.replace(/\[Name\]|\[Your Name\]|\[Candidate Name\]|\[Petitioner Name\]|\[Appellant Name\]|\[Client Name\]|\[Principal Name\]/g, formData.name)
-    if (formData.address) finalContent = finalContent.replace(/\[Address\]|\[Your Address\]|\[Seller Address\]|\[Buyer Address\]|\[Landlord Address\]|\[Tenant Address\]/g, formData.address)
-    if (formData.date) finalContent = finalContent.replace(/\[Date\]|\[Start Date\]/g, formData.date)
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || "Failed to generate document")
+      }
 
-    // Generic fallback for unreplaced placeholders could be added here or left for manual editing
+      const data = await response.json()
 
-    const newDoc = {
-      id: Date.now().toString(),
-      title: documentType ? (selectedTemplate?.name[language] || documentType) : "Untitled Document",
-      category: category || "legal",
-      content: finalContent || `Generated ${documentType} document content...`,
-      language,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      const newDoc = {
+        id: Date.now().toString(),
+        title: documentType ? (selectedTemplate?.name[language] || documentType) : "Untitled Document",
+        category: category || "legal",
+        content: data.content || "",
+        language,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }
+
+      addDocument(newDoc)
+      onNavigate("editor", { document: newDoc })
+    } catch (error) {
+      console.error("Generation error:", error)
+      // Ideally we would show a toast here, assuming a toast context or hook exists
+      // toast.error("Failed to generate document. Please check your API key.")
+    } finally {
+      setIsGenerating(false)
     }
-
-    addDocument(newDoc)
-    setIsGenerating(false)
-    onNavigate("editor", { document: newDoc })
   }
 
   return (

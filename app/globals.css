@@ -5,42 +5,55 @@
 
 :root {
   /* Cosmic Light Theme - Silvery/Holographic feel */
-  --background: oklch(0.97 0.005 260); /* Very cool white */
-  --foreground: oklch(0.2 0.03 260);    /* Deep soft navy */
-  
-  --card: oklch(0.99 0.002 260 / 0.65); /* Glassy white */
+  --background: oklch(0.97 0.005 260);
+  /* Very cool white */
+  --foreground: oklch(0.2 0.03 260);
+  /* Deep soft navy */
+
+  --card: oklch(0.99 0.002 260 / 0.65);
+  /* Glassy white */
   --card-foreground: oklch(0.2 0.03 260);
-  
+
   --popover: oklch(0.99 0.002 260 / 0.9);
   --popover-foreground: oklch(0.2 0.03 260);
-  
-  --primary: oklch(0.45 0.15 260);      /* Futuristic Blue-Purple */
+
+  --primary: oklch(0.45 0.15 260);
+  /* Futuristic Blue-Purple */
   --primary-foreground: oklch(0.98 0.005 260);
-  
-  --secondary: oklch(0.94 0.02 260);    /* Soft cool gray */
+
+  --secondary: oklch(0.94 0.02 260);
+  /* Soft cool gray */
   --secondary-foreground: oklch(0.45 0.15 260);
-  
+
   --muted: oklch(0.94 0.01 260);
   --muted-foreground: oklch(0.55 0.04 260);
-  
-  --accent: oklch(0.55 0.2 300);        /* Neon Magenta accent */
+
+  --accent: oklch(0.55 0.2 300);
+  /* Neon Magenta accent */
   --accent-foreground: oklch(0.98 0 0);
-  
-  --destructive: oklch(0.6 0.2 20);     /* Vivid Red */
+
+  --destructive: oklch(0.6 0.2 20);
+  /* Vivid Red */
   --destructive-foreground: oklch(1 0 0);
-  
+
   --border: oklch(0.9 0.02 260 / 0.4);
   --input: oklch(0.92 0.02 260 / 0.5);
   --ring: oklch(0.45 0.15 260);
-  
-  --radius: 1rem; /* More rounded/friendly */
+
+  --radius: 1rem;
+  /* More rounded/friendly */
 
   /* Charts - Neon/Vibrant */
-  --chart-1: oklch(0.55 0.18 260); /* Blue */
-  --chart-2: oklch(0.6 0.2 300);   /* Pink */
-  --chart-3: oklch(0.7 0.18 180);  /* Cyan */
-  --chart-4: oklch(0.65 0.2 40);   /* Orange */
-  --chart-5: oklch(0.55 0.2 140);  /* Green */
+  --chart-1: oklch(0.55 0.18 260);
+  /* Blue */
+  --chart-2: oklch(0.6 0.2 300);
+  /* Pink */
+  --chart-3: oklch(0.7 0.18 180);
+  /* Cyan */
+  --chart-4: oklch(0.65 0.2 40);
+  /* Orange */
+  --chart-5: oklch(0.55 0.2 140);
+  /* Green */
 
   /* Sidebar */
   --sidebar: oklch(0.97 0.005 260 / 0.7);
@@ -55,30 +68,36 @@
 
 .dark {
   /* Cosmic Dark Theme - Deep Space */
-  --background: oklch(0.12 0.03 260);   /* Deep violet black */
-  --foreground: oklch(0.96 0.01 260);   /* Soft white */
-  
-  --card: oklch(0.18 0.04 260 / 0.4);   /* Translucent dark violet */
+  --background: oklch(0.12 0.03 260);
+  /* Deep violet black */
+  --foreground: oklch(0.96 0.01 260);
+  /* Soft white */
+
+  --card: oklch(0.18 0.04 260 / 0.4);
+  /* Translucent dark violet */
   --card-foreground: oklch(0.96 0.01 260);
-  
+
   --popover: oklch(0.15 0.04 260 / 0.9);
   --popover-foreground: oklch(0.96 0.01 260);
-  
-  --primary: oklch(0.65 0.2 260);       /* Bright Electric Blue */
+
+  --primary: oklch(0.65 0.2 260);
+  /* Bright Electric Blue */
   --primary-foreground: oklch(0.98 0 0);
-  
-  --secondary: oklch(0.25 0.05 260);    /* Deep purple-gray */
+
+  --secondary: oklch(0.25 0.05 260);
+  /* Deep purple-gray */
   --secondary-foreground: oklch(0.96 0.01 260);
-  
+
   --muted: oklch(0.2 0.03 260);
   --muted-foreground: oklch(0.7 0.04 260);
-  
-  --accent: oklch(0.6 0.22 300);        /* Hot Pink/Magenta */
+
+  --accent: oklch(0.6 0.22 300);
+  /* Hot Pink/Magenta */
   --accent-foreground: oklch(0.98 0 0);
-  
+
   --destructive: oklch(0.6 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
-  
+
   --border: oklch(0.3 0.05 260 / 0.4);
   --input: oklch(0.25 0.05 260 / 0.5);
   --ring: oklch(0.65 0.2 260);
@@ -104,7 +123,7 @@
 @theme inline {
   --font-sans: "Geist", "Geist Fallback";
   --font-mono: "Geist Mono", "Geist Mono Fallback";
-  
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -124,18 +143,18 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -150,11 +169,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground tracking-tight scroll-smooth antialiased;
-    
+
     /* Cosmic Gradient Mesh */
-    background-image: 
+    background-image:
       radial-gradient(at 0% 0%, oklch(0.55 0.1 260 / 0.08) 0px, transparent 50%),
       radial-gradient(at 100% 0%, oklch(0.6 0.15 300 / 0.08) 0px, transparent 50%),
       radial-gradient(at 100% 100%, oklch(0.6 0.12 180 / 0.08) 0px, transparent 50%),
@@ -164,7 +184,7 @@
 
   .dark body {
     /* Deep Space Gradient Mesh */
-    background-image: 
+    background-image:
       radial-gradient(at 40% 20%, oklch(0.40 0.2 280 / 0.15) 0px, transparent 50%),
       radial-gradient(at 80% 0%, oklch(0.40 0.2 240 / 0.15) 0px, transparent 50%),
       radial-gradient(at 0% 50%, oklch(0.40 0.2 320 / 0.15) 0px, transparent 50%);
@@ -172,33 +192,63 @@
 }
 
 /* --- Glassmorphism Utilities --- */
+/* --- Glassmorphism Utilities --- */
 .glass {
-  @apply backdrop-blur-xl bg-card border border-border  shadow-[0_8px_32px_0_rgba(31,38,135,0.07)];
+  @apply backdrop-blur-xl bg-card border border-border;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
 
 .glass-sm {
-  @apply backdrop-blur-lg bg-card/60 border border-border/50  shadow-[0_4px_16px_0_rgba(31,38,135,0.05)];
+  @apply backdrop-blur-lg bg-card/60 border border-border/50;
+  box-shadow: 0 4px 16px 0 rgba(31, 38, 135, 0.05);
 }
 
 .glass-lg {
-  @apply backdrop-blur-2xl bg-card/80 border border-border/80  shadow-[0_16px_64px_0_rgba(31,38,135,0.1)];
+  @apply backdrop-blur-2xl bg-card/80 border border-border/80;
+  box-shadow: 0 16px 64px 0 rgba(31, 38, 135, 0.1);
 }
 
 .glass-panel {
-  @apply glass rounded-2xl transition-all duration-300 hover:shadow-[0_8px_32px_0_rgba(31,38,135,0.15)] hover:border-border/80;
+  @apply backdrop-blur-xl bg-card border border-border rounded-2xl transition-all duration-300 hover:border-border/80;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+.glass-panel:hover {
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
 }
 
 /* --- Neumorphism Utilities (Subtle) --- */
 .neu {
-  @apply shadow-[6px_6px_12px_rgba(0,0,0,0.05),-6px_-6px_12px_rgba(255,255,255,0.8)] dark:shadow-[4px_4px_10px_rgba(0,0,0,0.5),-2px_-2px_8px_rgba(255,255,255,0.05)];
+  box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.05), -6px -6px 12px rgba(255, 255, 255, 0.8);
+}
+
+.dark .neu {
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5), -2px -2px 8px rgba(255, 255, 255, 0.05);
 }
 
 .neu-pressed {
-  @apply shadow-[inset_4px_4px_8px_rgba(0,0,0,0.05),inset_-4px_-4px_8px_rgba(255,255,255,0.8)] dark:shadow-[inset_2px_2px_5px_rgba(0,0,0,0.5),inset_-1px_-1px_4px_rgba(255,255,255,0.05)];
+  box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.05), inset -4px -4px 8px rgba(255, 255, 255, 0.8);
+}
+
+.dark .neu-pressed {
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5), inset -1px -1px 4px rgba(255, 255, 255, 0.05);
 }
 
 .neu-btn {
-  @apply neu active:neu-pressed transition-all duration-200 active:scale-95;
+  @apply transition-all duration-200 active:scale-95;
+  box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.05), -6px -6px 12px rgba(255, 255, 255, 0.8);
+}
+
+.dark .neu-btn {
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5), -2px -2px 8px rgba(255, 255, 255, 0.05);
+}
+
+.neu-btn:active {
+  box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.05), inset -4px -4px 8px rgba(255, 255, 255, 0.8);
+}
+
+.dark .neu-btn:active {
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5), inset -1px -1px 4px rgba(255, 255, 255, 0.05);
 }
 
 /* --- Typography Effects --- */

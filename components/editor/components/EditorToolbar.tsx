@@ -17,6 +17,8 @@ import {
   AlignRight,
   AlignJustify,
   Volume2,
+  Mic,
+  Square,
   Eye,
   Printer,
 } from "lucide-react"
@@ -25,7 +27,18 @@ import { useEditorContext } from "../lib/context"
 import { AIWritingTools } from "@/components/ai-writing-tools"
 
 export function EditorToolbar() {
-  const { editor, formatText, handleTextToSpeech, handlePreview, handlePrint, selectedText, handleAIChange } = useEditorContext()
+  const {
+    editor,
+    formatText,
+    handleTextToSpeech,
+    handleVoiceTyping,
+    isSpeaking,
+    isListening,
+    handlePreview,
+    handlePrint,
+    selectedText,
+    handleAIChange
+  } = useEditorContext()
 
   if (!editor) {
     return null
@@ -163,10 +176,33 @@ export function EditorToolbar() {
 
           <Separator orientation="vertical" className="h-6 mx-2" />
 
-          <Button variant="ghost" size="sm" onClick={handleTextToSpeech} className="h-8 px-3">
-            <Volume2 className="h-4 w-4 mr-1" />
-            <span className="text-xs">Read</span>
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={isListening ? "default" : "ghost"}
+                size="sm"
+                onClick={handleVoiceTyping}
+                className={`h-8 w-8 p-0 ${isListening ? "bg-red-500 hover:bg-red-600 animate-pulse" : ""}`}
+              >
+                <Mic className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{isListening ? "Listening..." : "Dictate"}</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={isSpeaking ? "secondary" : "ghost"}
+                size="sm"
+                onClick={handleTextToSpeech}
+                className="h-8 w-8 p-0"
+              >
+                {isSpeaking ? <Square className="h-4 w-4 text-red-500" /> : <Volume2 className="h-4 w-4" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{isSpeaking ? "Stop Reading" : "Read Aloud"}</TooltipContent>
+          </Tooltip>
         </div>
 
         <div className="flex items-center space-x-1">

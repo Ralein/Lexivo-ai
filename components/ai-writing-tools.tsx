@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Wand2, Minimize2, Maximize2, RotateCcw, CheckCircle, Palette, Type, Loader2, Sparkles, X, ChevronDown } from "lucide-react"
+import { Wand2, Minimize2, Maximize2, RotateCcw, CheckCircle, Palette, Type, Loader2, Sparkles, X, ChevronDown, Globe, ArrowLeft, Volume2 } from "lucide-react"
 
 interface AIWritingToolsProps {
   selectedText: string
@@ -25,6 +25,7 @@ export function AIWritingTools({
   const [previewText, setPreviewText] = useState("")
   const [showPreview, setShowPreview] = useState(false)
   const [showDropdown, setShowDropdown] = useState(false)
+  const [view, setView] = useState<'main' | 'languages'>('main')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Close dropdown when clicking outside
@@ -32,6 +33,7 @@ export function AIWritingTools({
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowDropdown(false)
+        setView('main')
       }
     }
 
@@ -49,81 +51,57 @@ export function AIWritingTools({
     if (!selectedText.trim()) {
       setShowPreview(false)
       setShowDropdown(false)
+      setView('main')
       setPreviewText("")
     }
   }, [selectedText])
 
-  const handleAIAction = async (action: string, actionName: string) => {
+  const handleAIAction = async (action: string, actionName: string, instruction?: string) => {
     setIsProcessing(true)
     setCurrentAction(actionName)
     setShowPreview(false)
     setShowDropdown(false)
+    setView('main')
 
-    // Simulate AI processing
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    if (action === "read_aloud") {
+      const synth = window.speechSynthesis
+      if (synth) {
+        const utterance = new SpeechSynthesisUtterance(selectedText)
+        synth.cancel() // Stop any previous speech
+        synth.speak(utterance)
+      } else {
+        alert("Text-to-speech is not supported in your browser")
+      }
+      setIsProcessing(false)
+      return
+    }
 
     let processedText = selectedText
 
-    switch (action) {
-      case "grammar":
-        processedText = selectedText
-          .replace(/\s+/g, " ")
-          .replace(/([.!?])\s*([a-z])/g, "$1 $2")
-          .replace(/\bi\b/g, "I")
-          .replace(/\bits\b/g, "it's")
-          .replace(/\byour\b/g, "you're")
-          .replace(/\bthier\b/g, "their")
-          .replace(/\brecieve\b/g, "receive")
-          .trim()
-        break
-      case "concise":
-        const words = selectedText.split(" ")
-        if (words.length > 10) {
-          processedText = words.slice(0, Math.ceil(words.length * 0.7)).join(" ") + "."
-        } else {
-          processedText = selectedText
-            .replace(/\b(very|really|quite|rather|somewhat|actually|basically|literally)\b/gi, "")
-            .replace(/\s+/g, " ")
-            .trim()
-        }
-        break
-      case "elaborate":
-        processedText = selectedText +
-          " Furthermore, this matter requires careful consideration of all relevant factors, " +
-          "taking into account the specific circumstances and applicable legal framework " +
-          "to ensure comprehensive documentation and proper procedural compliance."
-        break
-      case "rephrase":
-        processedText = selectedText
-          .replace(/\b(said|aforementioned)\b/gi, "the mentioned")
-          .replace(/\b(whereas|heretofore)\b/gi, "while")
-          .replace(/\b(pursuant to)\b/gi, "according to")
-          .replace(/\b(therefore)\b/gi, "thus")
-          .replace(/\b(however)\b/gi, "nevertheless")
-          .replace(/\b(in order to)\b/gi, "to")
-        break
-      case "legal_tone":
-        processedText = selectedText
-          .replace(/\b(I|me|my)\b/gi, "the undersigned")
-          .replace(/\b(you|your)\b/gi, "the aforementioned party")
-          .replace(/\b(said)\b/gi, "aforementioned")
-          .replace(/\b(because)\b/gi, "whereas")
-          .replace(/\b(if)\b/gi, "in the event that")
-          .replace(/\b(when)\b/gi, "at such time as")
-          .replace(/\b(agree)\b/gi, "hereby acknowledge and agree")
-        break
-      case "plain_tone":
-        processedText = selectedText
-          .replace(/\b(whereas|heretofore|aforementioned)\b/gi, "")
-          .replace(/\b(the undersigned)\b/gi, "I")
-          .replace(/\b(the aforementioned party|the party)\b/gi, "you")
-          .replace(/\b(pursuant to)\b/gi, "under")
-          .replace(/\b(in the event that)\b/gi, "if")
-          .replace(/\b(at such time as)\b/gi, "when")
-          .replace(/\b(hereby acknowledge and agree)\b/gi, "agree")
-          .replace(/\s+/g, " ")
-          .trim()
-        break
+    try {
+      const response = await fetch("/api/ai/edit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          text: selectedText,
+          action,
+          instruction,
+        }),
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || "Failed to process text")
+      }
+
+      const data = await response.json()
+      processedText = data.text
+    } catch (error) {
+      console.error("AI Edit error:", error)
+      processedText = selectedText // Fallback to original
+      // toast.error("AI processing failed")
     }
 
     setPreviewText(processedText)
@@ -168,6 +146,13 @@ export function AIWritingTools({
       description: "Correct grammatical errors and spelling mistakes"
     },
     {
+      id: "read_aloud",
+      label: "Read Aloud",
+      icon: Volume2,
+      color: "text-cyan-500",
+      description: "Listen to the selected text"
+    },
+    {
       id: "concise",
       label: "Make Concise",
       icon: Minimize2,
@@ -201,10 +186,88 @@ export function AIWritingTools({
       icon: Type,
       color: "text-teal-500",
       description: "Simplify complex legal jargon"
+    },
+    {
+      id: "translate",
+      label: "Translate",
+      icon: Globe,
+      color: "text-pink-500",
+      description: "Translate text to another language"
     }
   ]
 
-  // Show processing state
+  const languages = [
+    "Tamil", "English", "Spanish", "French", "German",
+    "Hindi", "Chinese", "Japanese", "Korean", "Arabic", "Tagalog"
+  ]
+
+  // Render content based on view
+  const renderDropdownContent = () => {
+    if (view === 'languages') {
+      return (
+        <div className="py-2 max-h-80 overflow-y-auto">
+          <div className="px-2 pb-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setView('main')}
+              className="w-full justify-start text-xs text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3 w-3 mr-1" />
+              Back to Tools
+            </Button>
+          </div>
+          <div className="px-4 pb-2">
+            <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Select Language</h4>
+          </div>
+          {languages.map((lang) => (
+            <button
+              key={lang}
+              onClick={() => handleAIAction("translate", `Translating to ${lang}`, lang)}
+              className="w-full flex items-center px-4 py-2 text-left hover:bg-accent hover:text-accent-foreground transition-colors"
+            >
+              <Globe className="mr-3 h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium">{lang}</span>
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    return (
+      <div className="py-2 max-h-80 overflow-y-auto">
+        {aiOptions.map((option, index) => {
+          const IconComponent = option.icon
+          return (
+            <button
+              key={option.id}
+              onClick={() => {
+                if (option.id === 'translate') {
+                  setView('languages')
+                } else {
+                  handleAIAction(option.id, option.label)
+                }
+              }}
+              className="w-full flex items-start px-4 py-3 text-left hover:bg-accent hover:text-accent-foreground transition-colors group"
+            >
+              <IconComponent className={`mr-3 h-4 w-4 mt-0.5 ${option.color} group-hover:text-accent-foreground transition-transform group-hover:scale-110`} />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-foreground group-hover:text-accent-foreground">
+                  {option.label}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1 group-hover:text-accent-foreground/80">
+                  {option.description}
+                </p>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
+
+  {/* AI Options */ }
+  { renderDropdownContent() }
   if (isProcessing) {
     return (
       <div className="flex items-center space-x-2 bg-muted/50 rounded-lg px-3 py-1.5">
@@ -281,28 +344,7 @@ export function AIWritingTools({
           </div>
 
           {/* AI Options */}
-          <div className="py-2 max-h-80 overflow-y-auto">
-            {aiOptions.map((option, index) => {
-              const IconComponent = option.icon
-              return (
-                <button
-                  key={option.id}
-                  onClick={() => handleAIAction(option.id, option.label)}
-                  className="w-full flex items-start px-4 py-3 text-left hover:bg-accent hover:text-accent-foreground transition-colors group"
-                >
-                  <IconComponent className={`mr-3 h-4 w-4 mt-0.5 ${option.color} group-hover:text-accent-foreground transition-transform group-hover:scale-110`} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground group-hover:text-accent-foreground">
-                      {option.label}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1 group-hover:text-accent-foreground/80">
-                      {option.description}
-                    </p>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
+          {renderDropdownContent()}
 
           {/* Footer */}
           <div className="px-4 py-3 border-t border-border bg-muted/30">
