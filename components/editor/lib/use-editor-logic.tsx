@@ -23,7 +23,7 @@ export function useEditorLogic() {
   const [versionHistory, setVersionHistory] = useState<any[]>([])
   const [showVersionHistory, setShowVersionHistory] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
-  const autoSaveTimeoutRef = useRef<NodeJS.Timeout>()
+  const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   const validateDocument = useCallback((text: string) => {
     const issues = []

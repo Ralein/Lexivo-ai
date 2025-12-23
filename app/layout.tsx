@@ -15,26 +15,16 @@ const notoTamil = Noto_Sans_Tamil({
 export const metadata: Metadata = {
   title: "Lexivo AI - Legal Document Generator",
   description: "AI-powered legal, police, and court documentation generator and editor with Tamil and English support",
-  generator: "v0.app",
   keywords: ["legal documents", "Tamil legal", "document generator", "court documents", "police documentation"],
   icons: {
-    icon: [
-      {
-        url: "/icon-light-32x32.png",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/icon-dark-32x32.png",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        url: "/icon.svg",
-        type: "image/svg+xml",
-      },
-    ],
-    apple: "/apple-icon.png",
+    icon: "/icon.svg",
+    apple: "/icon.svg",
   },
 }
+
+import { LanguageProvider } from "@/hooks/use-language"
+
+// ... imports
 
 export default function RootLayout({
   children,
@@ -43,9 +33,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable} ${notoTamil.variable}`}>
-      <body className="font-sans antialiased">
-        {children}
-        <Analytics />
+      <body className="font-sans antialiased min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
+
+        <LanguageProvider>
+          {children}
+          <Analytics />
+        </LanguageProvider>
+
       </body>
     </html>
   )

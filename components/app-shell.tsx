@@ -131,7 +131,7 @@ export function AppShell() {
             <Button variant="ghost" size="sm" onClick={toggleTheme} className="h-8 w-8 p-0">
               {theme === "dark" ? <SunIcon className="size-4" /> : <MoonIcon className="size-4" />}
             </Button>
-            <Button variant="ghost" size="sm" onClick={toggleLanguage} className="h-8 px-2">
+            <Button variant="ghost" size="sm" onClick={() => toggleLanguage()} className="h-8 px-2">
               <LanguagesIcon className="size-4 mr-2" />
               <span className="text-xs">{language === "en" ? "EN" : "தமிழ்"}</span>
             </Button>

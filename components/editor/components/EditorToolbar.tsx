@@ -22,8 +22,10 @@ import {
 } from "lucide-react"
 import { useEditorContext } from "../lib/context"
 
+import { AIWritingTools } from "@/components/ai-writing-tools"
+
 export function EditorToolbar() {
-  const { editor, formatText, handleTextToSpeech, handlePreview, handlePrint } = useEditorContext()
+  const { editor, formatText, handleTextToSpeech, handlePreview, handlePrint, selectedText, handleAIChange } = useEditorContext()
 
   if (!editor) {
     return null
@@ -150,6 +152,14 @@ export function EditorToolbar() {
             </TooltipTrigger>
             <TooltipContent>Quote</TooltipContent>
           </Tooltip>
+
+          <Separator orientation="vertical" className="h-6 mx-2" />
+
+          <AIWritingTools
+            selectedText={selectedText}
+            onApplyChange={handleAIChange}
+            onClose={() => { }}
+          />
 
           <Separator orientation="vertical" className="h-6 mx-2" />
 
