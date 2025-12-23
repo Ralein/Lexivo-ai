@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Refined professional legal-tech glassmorphism color scheme */
+  --background: oklch(0.98 0.005 240);
+  --foreground: oklch(0.18 0.02 250);
+  --card: oklch(0.995 0 0 / 0.7);
+  --card-foreground: oklch(0.18 0.02 250);
+  --popover: oklch(1 0 0 / 0.95);
+  --popover-foreground: oklch(0.18 0.02 250);
+  /* Primary: Deep sophisticated navy */
+  --primary: oklch(0.32 0.09 250);
+  --primary-foreground: oklch(0.99 0 0);
+  /* Secondary: Elegant blue-gray */
+  --secondary: oklch(0.94 0.01 240);
+  --secondary-foreground: oklch(0.32 0.09 250);
+  --muted: oklch(0.96 0.008 240);
+  --muted-foreground: oklch(0.52 0.025 240);
+  /* Accent: Vibrant professional blue */
+  --accent: oklch(0.58 0.16 240);
+  --accent-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.55 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.9 0.008 240 / 0.3);
+  --input: oklch(0.92 0.008 240);
+  --ring: oklch(0.58 0.16 240);
+  --chart-1: oklch(0.58 0.16 240);
+  --chart-2: oklch(0.66 0.15 200);
+  --chart-3: oklch(0.48 0.13 280);
+  --chart-4: oklch(0.72 0.18 180);
+  --chart-5: oklch(0.62 0.16 260);
+  --radius: 0.75rem;
+  /* Sidebar with glass effect */
+  --sidebar: oklch(0.995 0.005 240 / 0.8);
+  --sidebar-foreground: oklch(0.28 0.08 250);
+  --sidebar-primary: oklch(0.32 0.09 250);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.92 0.01 240 / 0.6);
+  --sidebar-accent-foreground: oklch(0.28 0.08 250);
+  --sidebar-border: oklch(0.88 0.008 240 / 0.2);
+  --sidebar-ring: oklch(0.58 0.16 240);
+}
+
+.dark {
+  --background: oklch(0.14 0.012 250);
+  --foreground: oklch(0.96 0.005 240);
+  --card: oklch(0.18 0.015 250 / 0.7);
+  --card-foreground: oklch(0.96 0.005 240);
+  --popover: oklch(0.18 0.015 250 / 0.95);
+  --popover-foreground: oklch(0.96 0.005 240);
+  --primary: oklch(0.62 0.16 240);
+  --primary-foreground: oklch(0.14 0.012 250);
+  --secondary: oklch(0.22 0.02 240);
+  --secondary-foreground: oklch(0.96 0.005 240);
+  --muted: oklch(0.22 0.02 240);
+  --muted-foreground: oklch(0.68 0.04 240);
+  --accent: oklch(0.58 0.16 240);
+  --accent-foreground: oklch(0.96 0.005 240);
+  --destructive: oklch(0.52 0.22 25);
+  --destructive-foreground: oklch(0.96 0.005 240);
+  --border: oklch(0.28 0.025 240 / 0.3);
+  --input: oklch(0.26 0.025 240);
+  --ring: oklch(0.58 0.16 240);
+  --chart-1: oklch(0.62 0.16 240);
+  --chart-2: oklch(0.72 0.16 200);
+  --chart-3: oklch(0.52 0.13 280);
+  --chart-4: oklch(0.76 0.18 180);
+  --chart-5: oklch(0.66 0.16 260);
+  --sidebar: oklch(0.16 0.015 250 / 0.8);
+  --sidebar-foreground: oklch(0.96 0.005 240);
+  --sidebar-primary: oklch(0.62 0.16 240);
+  --sidebar-primary-foreground: oklch(0.96 0.005 240);
+  --sidebar-accent: oklch(0.24 0.025 240 / 0.6);
+  --sidebar-accent-foreground: oklch(0.96 0.005 240);
+  --sidebar-border: oklch(0.28 0.025 240 / 0.2);
+  --sidebar-ring: oklch(0.62 0.16 240);
+}
+
+@theme inline {
+  --font-sans: "Geist", "Geist Fallback";
+  --font-mono: "Geist Mono", "Geist Mono Fallback";
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Add gradient background for depth */
+    background-image: radial-gradient(circle at 20% 50%, oklch(0.96 0.015 240 / 0.3) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, oklch(0.96 0.02 200 / 0.2) 0%, transparent 50%);
+  }
+
+  .dark body {
+    background-image: radial-gradient(circle at 20% 50%, oklch(0.2 0.03 240 / 0.3) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, oklch(0.18 0.025 200 / 0.2) 0%, transparent 50%);
+  }
+}
+
+/* Glassmorphism utility classes */
+.glass {
+  @apply backdrop-blur-xl bg-card/70 border border-border/50 shadow-lg;
+}
+
+.glass-sm {
+  @apply backdrop-blur-md bg-card/60 border border-border/40 shadow-md;
+}
+
+.glass-lg {
+  @apply backdrop-blur-2xl bg-card/80 border border-border/60 shadow-2xl;
+}
+
+/* Enhanced hover and transition effects */
+.hover-lift {
+  @apply transition-all duration-300 ease-out;
+}
+
+.hover-lift:hover {
+  @apply -translate-y-1 shadow-xl;
+}
+
+/* Tamil font support */
+@supports (font-variation-settings: normal) {
+  html[lang="ta"] {
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+}
