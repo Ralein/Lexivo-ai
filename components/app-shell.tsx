@@ -149,7 +149,7 @@ export function AppShell() {
           <div className="flex-1" />
         </header>
 
-        <main className="flex-1 overflow-auto p-6">
+        <main className="flex-1 overflow-auto p-4 md:p-6">
           <Alert className="mb-6 border-amber-500/50 bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100">
             <AlertDescription className="text-sm">{t("disclaimer")}</AlertDescription>
           </Alert>

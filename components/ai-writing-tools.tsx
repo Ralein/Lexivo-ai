@@ -1,9 +1,19 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Wand2, Minimize2, Maximize2, RotateCcw, CheckCircle, Palette, Type, Loader2, Sparkles, X, ChevronDown, Globe, ArrowLeft, Volume2 } from "lucide-react"
+import { useToast } from "@/components/ui/use-toast"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Wand2, Minimize2, Maximize2, RotateCcw, CheckCircle, Palette, Type, Loader2, Sparkles, ChevronDown, Globe, ArrowLeft, Volume2, X } from "lucide-react"
 
 interface AIWritingToolsProps {
   selectedText: string
@@ -24,33 +34,15 @@ export function AIWritingTools({
   const [currentAction, setCurrentAction] = useState("")
   const [previewText, setPreviewText] = useState("")
   const [showPreview, setShowPreview] = useState(false)
-  const [showDropdown, setShowDropdown] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const [view, setView] = useState<'main' | 'languages'>('main')
-  const dropdownRef = useRef<HTMLDivElement>(null)
+  const { toast } = useToast()
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowDropdown(false)
-        setView('main')
-      }
-    }
-
-    if (showDropdown) {
-      document.addEventListener('mousedown', handleClickOutside)
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [showDropdown])
-
-  // Reset states when selected text changes
+  // Reset states when selected text changes or dropdown closes
   useEffect(() => {
     if (!selectedText.trim()) {
       setShowPreview(false)
-      setShowDropdown(false)
+      setIsOpen(false)
       setView('main')
       setPreviewText("")
     }
@@ -60,7 +52,7 @@ export function AIWritingTools({
     setIsProcessing(true)
     setCurrentAction(actionName)
     setShowPreview(false)
-    setShowDropdown(false)
+    setIsOpen(false)
     setView('main')
 
     if (action === "read_aloud") {
@@ -70,7 +62,11 @@ export function AIWritingTools({
         synth.cancel() // Stop any previous speech
         synth.speak(utterance)
       } else {
-        alert("Text-to-speech is not supported in your browser")
+        toast({
+          variant: "destructive",
+          title: "Not Supported",
+          description: "Text-to-speech is not supported in your browser",
+        })
       }
       setIsProcessing(false)
       return
@@ -101,7 +97,11 @@ export function AIWritingTools({
     } catch (error) {
       console.error("AI Edit error:", error)
       processedText = selectedText // Fallback to original
-      // toast.error("AI processing failed")
+      toast({
+        variant: "destructive",
+        title: "AI Processing Failed",
+        description: error instanceof Error ? error.message : "Something went wrong",
+      })
     }
 
     setPreviewText(processedText)
@@ -112,28 +112,13 @@ export function AIWritingTools({
   const applyChange = () => {
     onApplyChange(previewText)
     setShowPreview(false)
-    setShowDropdown(false)
     setPreviewText("")
     onClose()
   }
 
   const discardChange = () => {
     setShowPreview(false)
-    setShowDropdown(false)
     setPreviewText("")
-  }
-
-  const handleClose = () => {
-    setShowPreview(false)
-    setShowDropdown(false)
-    setPreviewText("")
-    onClose()
-  }
-
-  const toggleDropdown = () => {
-    if (selectedText.trim() && !disabled) {
-      setShowDropdown(!showDropdown)
-    }
   }
 
   // AI Tools Options
@@ -201,103 +186,34 @@ export function AIWritingTools({
     "Hindi", "Chinese", "Japanese", "Korean", "Arabic", "Tagalog"
   ]
 
-  // Render content based on view
-  const renderDropdownContent = () => {
-    if (view === 'languages') {
-      return (
-        <div className="py-2 max-h-80 overflow-y-auto">
-          <div className="px-2 pb-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setView('main')}
-              className="w-full justify-start text-xs text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-3 w-3 mr-1" />
-              Back to Tools
-            </Button>
-          </div>
-          <div className="px-4 pb-2">
-            <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Select Language</h4>
-          </div>
-          {languages.map((lang) => (
-            <button
-              key={lang}
-              onClick={() => handleAIAction("translate", `Translating to ${lang}`, lang)}
-              className="w-full flex items-center px-4 py-2 text-left hover:bg-accent hover:text-accent-foreground transition-colors"
-            >
-              <Globe className="mr-3 h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium">{lang}</span>
-            </button>
-          ))}
-        </div>
-      )
-    }
-
-    return (
-      <div className="py-2 max-h-80 overflow-y-auto">
-        {aiOptions.map((option, index) => {
-          const IconComponent = option.icon
-          return (
-            <button
-              key={option.id}
-              onClick={() => {
-                if (option.id === 'translate') {
-                  setView('languages')
-                } else {
-                  handleAIAction(option.id, option.label)
-                }
-              }}
-              className="w-full flex items-start px-4 py-3 text-left hover:bg-accent hover:text-accent-foreground transition-colors group"
-            >
-              <IconComponent className={`mr-3 h-4 w-4 mt-0.5 ${option.color} group-hover:text-accent-foreground transition-transform group-hover:scale-110`} />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground group-hover:text-accent-foreground">
-                  {option.label}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1 group-hover:text-accent-foreground/80">
-                  {option.description}
-                </p>
-              </div>
-            </button>
-          )
-        })}
-      </div>
-    )
-  }
-
-  {/* AI Options */ }
-  { renderDropdownContent() }
   if (isProcessing) {
     return (
-      <div className="flex items-center space-x-2 bg-muted/50 rounded-lg px-3 py-1.5">
+      <div className="flex items-center space-x-2 bg-muted/50 rounded-lg px-3 py-1.5 border border-border">
         <Loader2 className="h-3 w-3 animate-spin text-primary" />
         <span className="text-xs font-medium text-muted-foreground">{currentAction}...</span>
       </div>
     )
   }
 
-  // Show preview state
   if (showPreview) {
     return (
-      <div className="flex items-center space-x-2 bg-primary/5 border border-primary/20 rounded-lg p-3 max-w-md">
+      <div className="flex items-center space-x-2 bg-primary/5 border border-primary/20 rounded-lg p-2 max-w-md animate-in fade-in zoom-in-95 duration-200">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center space-x-2 mb-2">
-            <Badge variant="secondary" className="bg-primary/10 text-primary text-xs">
+          <div className="flex items-center space-x-2 mb-1">
+            <Badge variant="secondary" className="h-5 bg-primary/10 text-primary text-[10px] px-1.5">
               <Sparkles className="mr-1 h-2 w-2" />
-              AI Suggestion
+              Suggestion
             </Badge>
           </div>
-          <div className="max-h-24 overflow-y-auto">
-            <p className="text-sm text-foreground leading-relaxed">{previewText}</p>
+          <div className="max-h-24 overflow-y-auto custom-scrollbar">
+            <p className="text-xs text-foreground leading-relaxed px-1">{previewText}</p>
           </div>
         </div>
-        <div className="flex flex-col space-y-1">
-          <Button onClick={applyChange} size="sm" className="h-7 px-2 text-xs">
-            <CheckCircle className="mr-1 h-3 w-3" />
+        <div className="flex flex-col gap-1">
+          <Button onClick={applyChange} size="sm" className="h-6 px-2 text-[10px]">
             Apply
           </Button>
-          <Button onClick={discardChange} variant="outline" size="sm" className="h-7 px-2 text-xs bg-transparent">
+          <Button onClick={discardChange} variant="ghost" size="sm" className="h-6 px-2 text-[10px] hover:bg-destructive/10 hover:text-destructive">
             Discard
           </Button>
         </div>
@@ -305,56 +221,85 @@ export function AIWritingTools({
     )
   }
 
-  // Main AI Tools Button with Dropdown
   return (
-    <div className="relative" ref={dropdownRef}>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={disabled || !selectedText.trim()}
-        className="h-8 px-3 bg-background hover:bg-primary/5 border-primary/20 text-primary hover:text-primary"
-        onClick={toggleDropdown}
-      >
-        <Wand2 className="h-3 w-3 mr-1" />
-        <span className="text-xs font-medium">AI Tools</span>
-        <ChevronDown className={`h-3 w-3 ml-1 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
-      </Button>
-
-      {/* Dropdown Menu */}
-      {showDropdown && selectedText.trim() && (
-        <div className="absolute top-full left-0 mt-2 w-80 bg-popover text-popover-foreground border border-border rounded-xl shadow-2xl overflow-hidden z-50 animate-in fade-in-0 slide-in-from-top-2 duration-200">
-          {/* Header */}
-          <div className="px-4 py-3 border-b border-border bg-muted/30">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-medium text-foreground">AI Writing Tools</h3>
-                <p className="text-xs text-muted-foreground mt-1 truncate max-w-[200px]">
-                  "{selectedText.length > 40 ? `${selectedText.substring(0, 40)}...` : selectedText}"
-                </p>
-              </div>
+    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="inline-block" tabIndex={0}>
+            <DropdownMenuTrigger asChild>
               <Button
-                onClick={handleClose}
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                className="h-6 w-6 p-0 hover:bg-muted"
+                disabled={disabled || !selectedText.trim()}
+                className="h-8 px-3 bg-background hover:bg-primary/5 border-primary/20 text-primary hover:text-primary transition-all duration-200"
               >
-                <X className="h-3 w-3" />
+                <Wand2 className="h-3 w-3 mr-1" />
+                <span className="text-xs font-medium">AI Tools</span>
+                <ChevronDown className={`h-3 w-3 ml-1 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
               </Button>
-            </div>
-          </div>
+            </DropdownMenuTrigger>
+          </span>
+        </TooltipTrigger>
+        {!selectedText.trim() && (
+          <TooltipContent side="bottom" className="text-xs">
+            <p>Select text to use AI tools</p>
+          </TooltipContent>
+        )}
+      </Tooltip>
 
-          {/* AI Options */}
-          {renderDropdownContent()}
+      <DropdownMenuContent align="start" className="w-64 p-2 z-50">
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground px-2 py-1.5 mb-1 border-b border-border bg-muted/30 -mx-2 -mt-2 rounded-t-lg">
+          {view === 'languages' ? 'Select Language' : 'AI Writing Tools'}
+        </DropdownMenuLabel>
 
-          {/* Footer */}
-          <div className="px-4 py-3 border-t border-border bg-muted/30">
-            <p className="text-xs text-muted-foreground flex items-center">
-              <Sparkles className="h-3 w-3 mr-1" />
-              Select text and choose an AI action
-            </p>
+        {view === 'main' ? (
+          <div className="grid gap-1">
+            {aiOptions.map((option) => (
+              <DropdownMenuItem
+                key={option.id}
+                onClick={(e) => {
+                  if (option.id === 'translate') {
+                    e.preventDefault()
+                    setView('languages')
+                  } else {
+                    handleAIAction(option.id, option.label)
+                  }
+                }}
+                className="flex items-start gap-3 p-2 cursor-pointer focus:bg-accent focus:text-accent-foreground group"
+              >
+                <div className={`mt-0.5 p-1 rounded-md bg-muted group-hover:bg-background transition-colors`}>
+                  <option.icon className={`h-3 w-3 ${option.color}`} />
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-medium">{option.label}</span>
+                  <span className="text-[10px] text-muted-foreground group-hover:text-muted-foreground/80">{option.description}</span>
+                </div>
+              </DropdownMenuItem>
+            ))}
           </div>
-        </div>
-      )}
-    </div>
+        ) : (
+          <div className="grid gap-1 max-h-64 overflow-y-auto custom-scrollbar">
+            <DropdownMenuItem
+              onClick={() => setView('main')}
+              className="flex items-center gap-2 p-2 mb-1 cursor-pointer font-medium text-xs text-muted-foreground focus:text-foreground"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              Back to Tools
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {languages.map((lang) => (
+              <DropdownMenuItem
+                key={lang}
+                onClick={() => handleAIAction("translate", `Translating to ${lang}`, lang)}
+                className="flex items-center gap-2 p-2 cursor-pointer"
+              >
+                <Globe className="h-3 w-3 text-muted-foreground" />
+                <span className="text-sm">{lang}</span>
+              </DropdownMenuItem>
+            ))}
+          </div>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

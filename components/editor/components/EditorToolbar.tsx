@@ -46,8 +46,8 @@ export function EditorToolbar() {
 
   return (
     <TooltipProvider>
-      <div className="flex items-center justify-between pt-4 border-t bg-muted/30 -mx-6 px-6 py-3 rounded-t-lg">
-        <div className="flex items-center space-x-1">
+      <div className="flex items-center gap-1 overflow-x-auto pt-4 border-t bg-muted/30 p-2 rounded-t-lg w-full no-scrollbar">
+        <div className="flex items-center space-x-1 shrink-0">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -205,7 +205,7 @@ export function EditorToolbar() {
           </Tooltip>
         </div>
 
-        <div className="flex items-center space-x-1">
+        <div className="flex items-center space-x-1 shrink-0">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

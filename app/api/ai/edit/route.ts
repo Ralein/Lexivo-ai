@@ -15,36 +15,49 @@ export async function POST(req: Request) {
 
         const groq = new Groq({ apiKey });
 
-        let prompt = "";
+        const systemInstruction = `You are an expert AI editor and professional writer.
+        Your task is to rewrite, edit, or translate the user's text according to the specific instruction.
+        
+        CRITICAL RULES:
+        1. Output ONLY the modified text.
+        2. Do NOT include any introductory phrases like "Here is the corrected text:".
+        3. Do NOT include any explanations, quotes, or markdown code blocks.
+        4. Maintain the original meaning unless asked to change it (e.g. "elaborate").
+        5. Return raw text primarily.`;
+
+        let userPrompt = "";
 
         switch (action) {
             case "grammar":
-                prompt = `Fix grammar and spelling in the following text. Maintain the original meaning and tone.\n\nProvide ONLY the corrected text. Do not include any introductory text, explanations, or quotes.\n\nText: "${text}"`;
+                userPrompt = `Fix grammar and spelling in this text:\n\n"${text}"`;
                 break;
             case "concise":
-                prompt = `Make the following text more concise without losing key information.\n\nProvide ONLY the concise text. Do not include any introductory text, explanations, or quotes.\n\nText: "${text}"`;
+                userPrompt = `Make this text more concise without losing key info:\n\n"${text}"`;
                 break;
             case "elaborate":
-                prompt = `Elaborate on the following text, adding more professional detail and context.\n\nProvide ONLY the elaborated text. Do not include any introductory text, explanations, or quotes.\n\nText: "${text}"`;
+                userPrompt = `Elaborate on this text, adding professional detail:\n\n"${text}"`;
                 break;
             case "rephrase":
-                prompt = `Rephrase the following text to sound more professional/different.\n\nProvide ONLY the rephrased text. Do not include any introductory text, explanations, or quotes.\n\nText: "${text}"`;
+                userPrompt = `Rephrase this text to sound more professional:\n\n"${text}"`;
                 break;
             case "legal_tone":
-                prompt = `Rewrite the following text in a formal legal tone.\n\nProvide ONLY the rewritten text. Do not include any introductory text, explanations, or quotes.\n\nText: "${text}"`;
+                userPrompt = `Rewrite this text in a formal legal tone:\n\n"${text}"`;
                 break;
             case "plain_tone":
-                prompt = `Rewrite the following text in plain English, easy to understand.\n\nProvide ONLY the rewritten text. Do not include any introductory text, explanations, or quotes.\n\nText: "${text}"`;
+                userPrompt = `Rewrite this text in plain English:\n\n"${text}"`;
                 break;
             case "translate":
-                prompt = `Translate the following text to ${instruction}. Provide ONLY the direct translation. Do not include any introductory text, explanations, or quotes.\n\nText: "${text}"`;
+                userPrompt = `Translate this text to ${instruction}:\n\n"${text}"`;
                 break;
             default: // Custom instruction
-                prompt = `${instruction}\n\nProvide ONLY the result. Do not include any introductory text, explanations, or quotes.\n\nText: "${text}"`;
+                userPrompt = `${instruction}:\n\n"${text}"`;
         }
 
         const completion = await groq.chat.completions.create({
-            messages: [{ role: "user", content: prompt }],
+            messages: [
+                { role: "system", content: systemInstruction },
+                { role: "user", content: userPrompt }
+            ],
             model: "llama-3.3-70b-versatile",
             temperature: 0.3,
         });

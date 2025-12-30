@@ -36,13 +36,13 @@ function EditorContent() {
           <div className="lg:col-span-3">
             <Card className="shadow-lg border-0 bg-card/50 backdrop-blur-sm">
               <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <Input
                     value={documentTitle}
                     onChange={(e) => setDocumentTitle(e.target.value)}
-                    className="text-xl font-semibold border-none p-0 h-auto bg-transparent focus-visible:ring-0"
+                    className="text-xl font-semibold border-none p-0 h-auto bg-transparent focus-visible:ring-0 w-full sm:w-auto"
                   />
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center justify-between sm:justify-end space-x-3 w-full sm:w-auto">
                     <Badge variant="outline" className="bg-background/50">
                       {getWordCount()} words
                     </Badge>
